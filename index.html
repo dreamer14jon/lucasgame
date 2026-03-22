@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pokémon Math Adventure</title>
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: linear-gradient(180deg, #fff6cc, #dff6ff);
+      color: #222;
+      text-align: center;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 950px;
+      margin: 0 auto;
+      background: #fff;
+      border-radius: 24px;
+      padding: 24px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.12);
+    }
+
+    h1 {
+      margin-top: 0;
+      color: #ff6b00;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .pill {
+      background: #f3f7ff;
+      border: 2px solid #d9e6ff;
+      border-radius: 999px;
+      padding: 10px 16px;
+      font-weight: bold;
+    }
+
+    .question-box {
+      background: #fff8e7;
+      border: 3px solid #ffd56a;
+      border-radius: 20px;
+      padding: 24px;
+      margin-bottom: 20px;
+    }
+
+    .question {
+      font-size: 2.2rem;
+      font-weight: bold;
+      margin: 10px 0 20px;
+    }
+
+    .choices {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(120px, 1fr));
+      gap: 14px;
+      max-width: 520px;
+      margin: 0 auto 18px;
+    }
+
+    button, select, input {
+      font-family: inherit;
+    }
+
+    .choice-btn, .control-btn {
+      border: none;
+      border-radius: 16px;
+      padding: 16px;
+      font-size: 1.1rem;
+      font-weight: bold;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .choice-btn {
+      background: #7cc6ff;
+      color: #123;
+      box-shadow: 0 6px 0 #4aa8ef;
+    }
+
+    .control-btn {
+      background: #ff8f70;
+      color: white;
+      box-shadow: 0 6px 0 #e4694b;
+      padding: 14px 22px;
+      margin: 8px;
+    }
+
+    .choice-btn:hover, .control-btn:hover {
+      transform: translateY(-2px);
+    }
+
+    .choice-btn:active, .control-btn:active {
+      transform: translateY(2px);
+      box-shadow: none;
+    }
+
+    .feedback-area {
+      margin-top: 14px;
+      min-height: 350px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .feedback-text {
+      font-size: 1.4rem;
+      font-weight: bold;
+      min-height: 40px;
+      margin-bottom: 12px;
+    }
+
+    .pokemon-card {
+      width: 100%;
+      max-width: 330px;
+      background: #f8fbff;
+      border-radius: 20px;
+      padding: 18px;
+      box-shadow: 0 8px 18px rgba(0,0,0,0.10);
+    }
+
+    .pokemon-card img {
+      width: 100%;
+      max-height: 240px;
+      object-fit: contain;
+    }
+
+    .pokemon-name {
+      margin-top: 10px;
+      font-size: 1.25rem;
+      font-weight: bold;
+    }
+
+    .setup-box {
+      max-width: 560px;
+      margin: 0 auto;
+      background: #fff8e7;
+      border: 3px solid #ffd56a;
+      border-radius: 20px;
+      padding: 24px;
+    }
+
+    .setup-box input,
+    .setup-box select {
+      width: 100%;
+      padding: 14px;
+      font-size: 1rem;
+      border-radius: 12px;
+      border: 2px solid #ddd;
+      margin: 10px 0 16px;
+    }
+
+    .stars {
+      font-size: 1.5rem;
+      margin-top: 8px;
+    }
+
+    .badge {
+      margin-top: 10px;
+      font-weight: bold;
+      color: #d35400;
+    }
+
+    .streak {
+      color: #b30000;
+    }
+
+    .power-mode {
+      animation: pulse 0.7s infinite alternate;
+    }
+
+    @keyframes pulse {
+      from { transform: scale(1); }
+      to { transform: scale(1.04); }
+    }
+
+    @media (max-width: 600px) {
+      .question {
+        font-size: 1.8rem;
+      }
+      .choices {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div id="startScreen">
+      <h1>Pokémon Math Adventure</h1>
+      <div class="setup-box">
+        <p>Enter the boy's name and choose a level to start.</p>
+        <input type="text" id="playerNameInput" placeholder="Enter name" />
+        <select id="difficultySelect">
+          <option value="easy">Easy</option>
+          <option value="medium" selected>Medium</option>
+          <option value="hard">Hard</option>
+        </select>
+        <button class="control-btn" id="startBtn">Start Game</button>
+      </div>
+    </div>
+
+    <div id="gameScreen" class="hidden">
+      <h1 id="gameTitle">Pokémon Math Adventure</h1>
+
+      <div class="top-bar">
+        <div class="pill">Name: <span id="playerName">Trainer</span></div>
+        <div class="pill">Score: <span id="score">0</span></div>
+        <div class="pill">Question: <span id="questionNum">1</span></div>
+        <div class="pill">Level: <span id="difficultyLabel">Medium</span></div>
+        <div class="pill">Streak: <span id="streak" class="streak">0</span></div>
+        <div class="pill">Badge: <span id="badgeText">Beginner</span></div>
+      </div>
+
+      <div class="question-box">
+        <div class="question" id="question">3 + 4 = ?</div>
+        <div class="choices" id="choices"></div>
+        <button class="control-btn hidden" id="nextBtn">Next Question</button>
+      </div>
+
+      <div class="feedback-area">
+        <div class="feedback-text" id="feedbackText">Choose your answer!</div>
+        <div class="pokemon-card" id="pokemonCard">
+          <img id="pokemonImg" src="https://img.pokemondb.net/artwork/large/pikachu.jpg" alt="Pokemon">
+          <div class="pokemon-name" id="pokemonName">Ready!</div>
+          <div class="stars" id="stars">⭐ 0</div>
+          <div class="badge" id="badgeMessage">Keep going!</div>
+        </div>
+      </div>
+
+      <button class="control-btn" id="restartBtn">Restart</button>
+    </div>
+
+    <audio id="correctSound" preload="auto">
+      <source src="https://actions.google.com/sounds/v1/cartoon/clang_and_wobble.ogg" type="audio/ogg">
+    </audio>
+
+    <audio id="wrongSound" preload="auto">
+      <source src="https://actions.google.com/sounds/v1/cartoon/boing.ogg" type="audio/ogg">
+    </audio>
+
+    <audio id="powerSound" preload="auto">
+      <source src="https://actions.google.com/sounds/v1/cartoon/concussive_hit_guitar_boing.ogg" type="audio/ogg">
+    </audio>
+  </div>
+
+  <script>
+    const startScreen = document.getElementById("startScreen");
+    const gameScreen = document.getElementById("gameScreen");
+    const startBtn = document.getElementById("startBtn");
+    const restartBtn = document.getElementById("restartBtn");
+    const playerNameInput = document.getElementById("playerNameInput");
+    const difficultySelect = document.getElementById("difficultySelect");
+
+    const playerNameEl = document.getElementById("playerName");
+    const scoreEl = document.getElementById("score");
+    const questionNumEl = document.getElementById("questionNum");
+    const difficultyLabelEl = document.getElementById("difficultyLabel");
+    const streakEl = document.getElementById("streak");
+    const badgeTextEl = document.getElementById("badgeText");
+    const questionEl = document.getElementById("question");
+    const choicesEl = document.getElementById("choices");
+    const nextBtn = document.getElementById("nextBtn");
+    const feedbackTextEl = document.getElementById("feedbackText");
+    const pokemonImgEl = document.getElementById("pokemonImg");
+    const pokemonNameEl = document.getElementById("pokemonName");
+    const starsEl = document.getElementById("stars");
+    const badgeMessageEl = document.getElementById("badgeMessage");
+    const pokemonCard = document.getElementById("pokemonCard");
+
+    const correctSound = document.getElementById("correctSound");
+    const wrongSound = document.getElementById("wrongSound");
+    const powerSound = document.getElementById("powerSound");
+
+    const IMAGES = {
+      charizard: "https://img.pokemondb.net/artwork/large/charizard.jpg",
+      psyduck: "https://img.pokemondb.net/artwork/large/psyduck.jpg",
+      pikachu: "https://img.pokemondb.net/artwork/large/pikachu.jpg"
+    };
+
+    let score = 0;
+    let questionNum = 1;
+    let currentAnswer = 0;
+    let locked = false;
+    let streak = 0;
+    let difficulty = "medium";
+    let playerName = "Trainer";
+
+    const operations = ["+", "-", "×", "÷"];
+
+    function randomInt(min, max) {
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    function shuffle(array) {
+      for (let i = array.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [array[i], array[j]] = [array[j], array[i]];
+      }
+      return array;
+    }
+
+    function getRanges() {
+      if (difficulty === "easy") {
+        return { add: 10, sub: 10, mul: 5, div: 5 };
+      }
+      if (difficulty === "medium") {
+        return { add: 20, sub: 20, mul: 10, div: 10 };
+      }
+      return { add: 50, sub: 50, mul: 12, div: 12 };
+    }
+
+    function getBadge(score) {
+      if (score >= 25) return "Pokémon Master";
+      if (score >= 20) return "Elite Trainer";
+      if (score >= 15) return "Gym Leader";
+      if (score >= 10) return "Strong Trainer";
+      if (score >= 5) return "Rising Star";
+      return "Beginner";
+    }
+
+    function updateStarsAndBadge() {
+      starsEl.textContent = "⭐ " + score;
+      const badge = getBadge(score);
+      badgeTextEl.textContent = badge;
+      badgeMessageEl.textContent = `Badge: ${badge}`;
+
+      if (score > 0 && score % 5 === 0) {
+        badgeMessageEl.textContent = `Amazing! You reached ${score} stars!`;
+      }
+    }
+
+    function setNeutralState() {
+      feedbackTextEl.textContent = "Choose your answer!";
+      pokemonImgEl.src = IMAGES.pikachu;
+      pokemonNameEl.textContent = "Ready!";
+      pokemonCard.classList.remove("power-mode");
+    }
+
+    function generateQuestion() {
+      locked = false;
+      nextBtn.classList.add("hidden");
+      choicesEl.innerHTML = "";
+      setNeutralState();
+
+      const range = getRanges();
+      const op = operations[randomInt(0, operations.length - 1)];
+
+      let a, b, answer;
+
+      if (op === "+") {
+        a = randomInt(1, range.add);
+        b = randomInt(1, range.add);
+        answer = a + b;
+      } else if (op === "-") {
+        a = randomInt(1, range.sub);
+        b = randomInt(1, a);
+        answer = a - b;
+      } else if (op === "×") {
+        a = randomInt(1, range.mul);
+        b = randomInt(1, range.mul);
+        answer = a * b;
+      } else {
+        b = randomInt(1, range.div);
+        answer = randomInt(1, range.div);
+        a = b * answer;
+      }
+
+      currentAnswer = answer;
+      questionEl.textContent = `${a} ${op} ${b} = ?`;
+      questionNumEl.textContent = questionNum;
+
+      let options = [answer];
+      while (options.length < 4) {
+        let fake = answer + randomInt(-10, 10);
+        if (fake < 0) fake = randomInt(0, 20);
+        if (!options.includes(fake)) {
+          options.push(fake);
+        }
+      }
+
+      shuffle(options);
+
+      options.forEach(option => {
+        const btn = document.createElement("button");
+        btn.className = "choice-btn";
+        btn.textContent = option;
+        btn.addEventListener("click", () => checkAnswer(option, btn));
+        choicesEl.appendChild(btn);
+      });
+    }
+
+    function checkAnswer(selected, clickedBtn) {
+      if (locked) return;
+      locked = true;
+
+      const allButtons = document.querySelectorAll(".choice-btn");
+      allButtons.forEach(btn => btn.disabled = true);
+
+      if (selected === currentAnswer) {
+        score++;
+        streak++;
+        scoreEl.textContent = score;
+        streakEl.textContent = streak;
+        updateStarsAndBadge();
+
+        clickedBtn.style.background = "#9cff9c";
+        clickedBtn.style.boxShadow = "0 6px 0 #63c963";
+
+        if (streak >= 3) {
+          feedbackTextEl.textContent = `Super correct, ${playerName}! Charizard Power Mode!`;
+          pokemonImgEl.src = IMAGES.charizard;
+          pokemonNameEl.textContent = "Charizard Power Mode";
+          pokemonCard.classList.add("power-mode");
+          powerSound.currentTime = 0;
+          powerSound.play().catch(() => {});
+        } else {
+          feedbackTextEl.textContent = `Correct, ${playerName}! Charizard is proud of you!`;
+          pokemonImgEl.src = IMAGES.charizard;
+          pokemonNameEl.textContent = "Charizard";
+          correctSound.currentTime = 0;
+          correctSound.play().catch(() => {});
+        }
+      } else {
+        streak = 0;
+        streakEl.textContent = streak;
+        feedbackTextEl.textContent = `Oops ${playerName}, the answer is ${currentAnswer}. Psyduck is confused!`;
+        pokemonImgEl.src = IMAGES.psyduck;
+        pokemonNameEl.textContent = "Psyduck";
+        pokemonCard.classList.remove("power-mode");
+        wrongSound.currentTime = 0;
+        wrongSound.play().catch(() => {});
+
+        clickedBtn.style.background = "#ffc2c2";
+        clickedBtn.style.boxShadow = "0 6px 0 #e98f8f";
+
+        allButtons.forEach(btn => {
+          if (Number(btn.textContent) === currentAnswer) {
+            btn.style.background = "#9cff9c";
+            btn.style.boxShadow = "0 6px 0 #63c963";
+          }
+        });
+      }
+
+      nextBtn.classList.remove("hidden");
+    }
+
+    function startGame() {
+      playerName = playerNameInput.value.trim() || "Trainer";
+      difficulty = difficultySelect.value;
+
+      score = 0;
+      questionNum = 1;
+      streak = 0;
+
+      playerNameEl.textContent = playerName;
+      difficultyLabelEl.textContent = difficulty.charAt(0).toUpperCase() + difficulty.slice(1);
+      scoreEl.textContent = score;
+      streakEl.textContent = streak;
+      updateStarsAndBadge();
+
+      startScreen.classList.add("hidden");
+      gameScreen.classList.remove("hidden");
+
+      generateQuestion();
+    }
+
+    function restartGame() {
+      startScreen.classList.remove("hidden");
+      gameScreen.classList.add("hidden");
+    }
+
+    startBtn.addEventListener("click", startGame);
+
+    nextBtn.addEventListener("click", () => {
+      questionNum++;
+      generateQuestion();
+    });
+
+    restartBtn.addEventListener("click", restartGame);
+  </script>
+</body>
+</html>
